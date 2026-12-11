@@ -2,9 +2,8 @@ import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
+import { OneTakeCinema } from './components/OneTakeCinema';
 import { MarqueeTicker } from './components/MarqueeTicker';
-import { FeaturesParallax } from './components/FeaturesParallax';
 import { HorizontalShowcase } from './components/HorizontalShowcase';
 import { InteractivePlayground } from './components/InteractivePlayground';
 import { MetricsCounter } from './components/MetricsCounter';
@@ -16,16 +15,18 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   useEffect(() => {
-    // 页面加载完成后刷新 ScrollTrigger 锚点，确保视差计算无偏差
-    const timer = setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 200);
+    const refresh = () => ScrollTrigger.refresh();
+    const timer = setTimeout(refresh, 200);
+    window.addEventListener('load', refresh);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('load', refresh);
+    };
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#141414] text-[#f3f3f3] selection:bg-[#8ed500] selection:text-[#141414]">
+    <div className="relative min-h-screen bg-[#141414] text-[#f3f3f3] selection:bg-[#8ed500] selection:text-[#141414] overflow-x-clip">
       {/* 极客准星光标 */}
       <CustomCursor />
 
@@ -34,25 +35,22 @@ export function App() {
 
       {/* 主体内容 */}
       <main>
-        {/* 01. 首屏视差与核心 3D 卡片呈现 */}
-        <Hero />
+        {/* 01-02. 一镜到底主舞台：首屏唤醒 -> 推近旋转 -> 4层爆炸拆解 -> 180°背板 -> 警戒门幕转场 */}
+        <OneTakeCinema />
 
-        {/* 跑马灯加速带 */}
+        {/* 全站唯一速率同步跑马灯 */}
         <MarqueeTicker />
 
-        {/* 02. 多层景深交错滚动视差瀑布流 */}
-        <FeaturesParallax />
-
-        {/* 03. 横向滑轨视差展厅 */}
+        {/* 03. 横向滑轨场景生态（4个独立可交互工作模式） */}
         <HorizontalShowcase />
 
-        {/* 04. 3D 参数与卡片调控实验室 */}
+        {/* 04. 3D CAD 实时实体调校实验室 */}
         <InteractivePlayground />
 
-        {/* 05. 滚动触发动态度量看板 */}
+        {/* 05. 按内容出场度量看板 */}
         <MetricsCounter />
 
-        {/* 06. 酸性野兽派行动呼吁 */}
+        {/* 06. 酸性野兽派预购转化 */}
         <CallToAction />
       </main>
 

@@ -7,11 +7,12 @@
     --color-gray-light: #f3f3f3;
   }
 
+  html,
   body {
     background-color: #141414;
     color: #f3f3f3;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    overflow-x: hidden;
+    overflow-x: clip;
     margin: 0;
     padding: 0;
   }
@@ -116,18 +117,48 @@
   box-shadow: rgba(142, 142, 142, 0.3) 0px 30px 30px -10px;
 }
 
-/* 跑马灯动画 */
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+/* 新野兽派直角范围滑块 */
+.brutal-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: #242424;
+  border: 1px solid #3a3a3a;
+  outline: none;
+  cursor: pointer;
 }
 
-.animate-marquee {
-  animation: marquee 25s linear infinite;
+.brutal-range:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.brutal-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #8ed500;
+  border: 2px solid #141414;
+  box-shadow: 2px 2px 0px #f3f3f3;
+  border-radius: 0px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.brutal-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+.brutal-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #8ed500;
+  border: 2px solid #141414;
+  box-shadow: 2px 2px 0px #f3f3f3;
+  border-radius: 0px;
+  cursor: pointer;
 }
 
 /* 自定义滚动条 */
@@ -147,4 +178,12 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #a4f200;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

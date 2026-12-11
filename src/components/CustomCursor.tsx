@@ -1,63 +1,83 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export const CustomCursor: React.FC = () => {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
-  const [isPointer, setIsPointer] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const outerRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // 仅在支持 hover 的精细指针设备（如鼠标）上开启
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+    const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (!finePointerQuery.matches) return;
 
-    const onMouseMove = (e: MouseEvent) => {
-      setPos({ x: e.clientX, y: e.clientY });
-      if (!visible) setVisible(true);
+    let isVisible = false;
+    let isPointer = false;
 
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'BUTTON' ||
-          target.tagName === 'A' ||
-          target.closest('button') ||
-          target.closest('a') ||
-          target.getAttribute('role') === 'button' ||
-          target.classList.contains('cursor-pointer'))
-      ) {
-        setIsPointer(true);
+    const setPointerState = (nextPointer: boolean) => {
+      if (nextPointer === isPointer || !boxRef.current) return;
+      isPointer = nextPointer;
+      if (isPointer) {
+        boxRef.current.style.transform = 'translate(-50%, -50%) scale(1.4) rotate(45deg)';
+        boxRef.current.style.backgroundColor = 'rgba(142, 213, 0, 0.2)';
       } else {
-        setIsPointer(false);
+        boxRef.current.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
+        boxRef.current.style.backgroundColor = 'transparent';
       }
     };
 
-    const onMouseLeave = () => setVisible(false);
-    const onMouseEnter = () => setVisible(true);
+    const onMouseMove = (e: MouseEvent) => {
+      if (!outerRef.current) return;
+      outerRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
 
-    window.addEventListener('mousemove', onMouseMove);
+      if (!isVisible) {
+        isVisible = true;
+        outerRef.current.style.opacity = '1';
+      }
+
+      const target = e.target as HTMLElement | null;
+      const interactive = Boolean(
+        target &&
+          (target.tagName === 'BUTTON' ||
+            target.tagName === 'A' ||
+            target.tagName === 'INPUT' ||
+            target.closest('button') ||
+            target.closest('a') ||
+            target.closest('[role="button"]') ||
+            target.classList.contains('cursor-pointer'))
+      );
+      setPointerState(interactive);
+    };
+
+    const onMouseLeave = () => {
+      isVisible = false;
+      if (outerRef.current) {
+        outerRef.current.style.opacity = '0';
+      }
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     document.addEventListener('mouseleave', onMouseLeave);
-    document.addEventListener('mouseenter', onMouseEnter);
 
     return () => {
       window.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mouseenter', onMouseEnter);
     };
-  }, [visible]);
-
-  if (!visible) return null;
+  }, []);
 
   return (
     <div
-      className="fixed pointer-events-none z-[9999] -translate-x-1/2 -translate-y-1/2 transition-transform duration-75 ease-out hidden md:block"
+      ref={outerRef}
+      aria-hidden="true"
+      className="fixed top-0 left-0 pointer-events-none z-[9999] hidden md:block will-change-transform transition-opacity duration-150"
       style={{
-        left: `${pos.x}px`,
-        top: `${pos.y}px`,
-        transform: `translate(-50%, -50%) scale(${isPointer ? 1.4 : 1})`,
+        opacity: 0,
+        transform: 'translate3d(-100px, -100px, 0)',
       }}
     >
       <div
-        className={`w-5 h-5 border-2 ${
-          isPointer ? 'border-[#8ed500] bg-[#8ed500]/20 rotate-45' : 'border-[#8ed500] rotate-0'
-        } transition-all duration-150 flex items-center justify-center`}
+        ref={boxRef}
+        className="w-5 h-5 border-2 border-[#8ed500] flex items-center justify-center transition-transform duration-150 ease-out"
+        style={{
+          transform: 'translate(-50%, -50%) scale(1) rotate(0deg)',
+        }}
       >
         <div className="w-1 h-1 bg-[#8ed500]" />
       </div>
